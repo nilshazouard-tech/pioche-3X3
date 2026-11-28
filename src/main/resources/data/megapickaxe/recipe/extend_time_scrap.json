@@ -1,0 +1,13 @@
+{
+	"type": "megapickaxe:extend_time",
+	"category": "misc",
+	"bonus_milliseconds": 3600000,
+	"ingredients": [
+		{ "item": "megapickaxe:mega_pickaxe" },
+		{ "item": "minecraft:netherite_scrap" }
+	],
+	"result": {
+		"id": "megapickaxe:mega_pickaxe",
+		"count": 1
+	}
+}

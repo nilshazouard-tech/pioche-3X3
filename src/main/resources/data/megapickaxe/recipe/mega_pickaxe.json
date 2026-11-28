@@ -1,0 +1,19 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "equipment",
+	"ingredients": [
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" },
+		{ "item": "minecraft:netherite_pickaxe" }
+	],
+	"result": {
+		"id": "megapickaxe:mega_pickaxe",
+		"count": 1
+	}
+}

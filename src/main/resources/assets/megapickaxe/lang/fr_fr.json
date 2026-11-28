@@ -1,0 +1,6 @@
+{
+	"item.megapickaxe.mega_pickaxe": "Pioche Colossale",
+	"item.megapickaxe.mega_pickaxe.time": "Temps restant : %s",
+	"item.megapickaxe.mega_pickaxe.time_fresh": "Se désintègre 24 h après avoir été ramassée",
+	"item.megapickaxe.mega_pickaxe.expired": "La Pioche Colossale s'est désintégrée !"
+}

@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "megapickaxe",
+	"version": "${version}",
+	"name": "Pioche Colossale",
+	"description": "Ajoute la Pioche Colossale : une pioche en netherite enchantee qui mine en 3x3 et se desintegre apres 24 h. Prolongeable avec un lingot de netherite (+3 h) ou un fragment (+1 h).",
+	"authors": [
+		"Vibe Code"
+	],
+	"license": "MIT",
+	"icon": "assets/megapickaxe/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"com.megapickaxe.MegaPickaxeMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

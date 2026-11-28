@@ -1,0 +1,6 @@
+{
+	"item.megapickaxe.mega_pickaxe": "Colossal Pickaxe",
+	"item.megapickaxe.mega_pickaxe.time": "Time remaining: %s",
+	"item.megapickaxe.mega_pickaxe.time_fresh": "Will disintegrate 24 h after being picked up",
+	"item.megapickaxe.mega_pickaxe.expired": "The Colossal Pickaxe has disintegrated!"
+}
