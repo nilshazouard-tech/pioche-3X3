@@ -6,6 +6,9 @@
 name: build
 on: [pull_request, push]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -28,3 +31,10 @@ jobs:
         with:
           name: Artifacts
           path: build/libs/
+      - name: publish release
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: "Pioche Colossale v1.0.0"
+          files: build/libs/megapickaxe-1.0.0.jar
