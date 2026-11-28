@@ -3,8 +3,8 @@
 	"category": "misc",
 	"bonus_milliseconds": 10800000,
 	"ingredients": [
-		{ "item": "megapickaxe:mega_pickaxe" },
-		{ "item": "minecraft:netherite_ingot" }
+		"megapickaxe:mega_pickaxe",
+		"minecraft:netherite_ingot"
 	],
 	"result": {
 		"id": "megapickaxe:mega_pickaxe",

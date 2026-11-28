@@ -1,8 +1,13 @@
 package com.megapickaxe;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
 import com.mojang.serialization.Codec;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 
@@ -12,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
@@ -19,11 +25,18 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -79,7 +92,51 @@ public class MegaPickaxeMod implements ModInitializer {
 
 		PlayerBlockBreakEvents.AFTER.register(MegaPickaxeMod::afterBlockBreak);
 
+		registerDebugCommand();
+
 		LOGGER.info("Pioche Colossale initialisee !");
+	}
+
+	private static void registerDebugCommand() {
+		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
+				Commands.literal("megapickaxe_debug")
+						.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
+						.executes(context -> {
+							ServerLevel level = context.getSource().getLevel();
+							RecipeManager recipes = level.getServer().getRecipeManager();
+
+							List<ItemStack> craftInput = new ArrayList<>();
+							for (int i = 0; i < 9; i++) {
+								craftInput.add(new ItemStack(Items.NETHERITE_PICKAXE));
+							}
+
+							debugTest(level, recipes, "9 pioches netherite", craftInput, 3, 3);
+							debugTest(level, recipes, "pioche + lingot",
+									List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_INGOT)), 2, 1);
+							debugTest(level, recipes, "pioche + fragment",
+									List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_SCRAP)), 2, 1);
+
+							context.getSource().sendSuccess(
+									() -> Component.literal("Diagnostic termine, regarde la console du serveur."), false);
+							return 1;
+						}))
+		);
+	}
+
+	private static void debugTest(ServerLevel level, RecipeManager recipes, String label,
+			List<ItemStack> items, int width, int height) {
+		CraftingInput input = CraftingInput.of(width, height, new ArrayList<>(items));
+		Optional<RecipeHolder<CraftingRecipe>> found = recipes.getRecipeFor(RecipeType.CRAFTING, input, level);
+		String result = found.map(holder -> holder.id().toString()).orElse("AUCUNE recette trouvee !");
+
+		if (found.isPresent() && found.get().value() instanceof TimeExtensionRecipe extensionRecipe) {
+			ItemStack output = extensionRecipe.assemble(input, level.registryAccess());
+			long expiry = output.getOrDefault(EXPIRY_AT, 0L);
+			long remainingHours = Math.max(0L, expiry - System.currentTimeMillis()) / (60L * 60L * 1000L);
+			result += " | temps restant resultat : " + remainingHours + " h";
+		}
+
+		LOGGER.info("[megapickaxe] Test craft [{}] -> {}", label, result);
 	}
 
 	private static void afterBlockBreak(Level level, Player player, BlockPos pos,
