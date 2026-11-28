@@ -1,0 +1,6 @@
+{
+	"parent": "minecraft:item/netherite_pickaxe",
+	"textures": {
+		"layer0": "megapickaxe:item/mega_pickaxe_amethyste"
+	}
+}

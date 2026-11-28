@@ -1,0 +1,7 @@
+{
+	"type": "megapickaxe:apply_decoration",
+	"template": "megapickaxe:deco_soleil",
+	"base": "megapickaxe:mega_pickaxe",
+	"addition": "minecraft:gold_ingot",
+	"decoration": "soleil"
+}

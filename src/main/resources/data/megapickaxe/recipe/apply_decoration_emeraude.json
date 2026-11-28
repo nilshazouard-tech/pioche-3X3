@@ -1,0 +1,7 @@
+{
+	"type": "megapickaxe:apply_decoration",
+	"template": "megapickaxe:deco_emeraude",
+	"base": "megapickaxe:mega_pickaxe",
+	"addition": "minecraft:emerald",
+	"decoration": "emeraude"
+}

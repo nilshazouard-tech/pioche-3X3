@@ -2,5 +2,20 @@
 	"item.megapickaxe.mega_pickaxe": "Pioche Colossale",
 	"item.megapickaxe.mega_pickaxe.time": "Temps restant : %s",
 	"item.megapickaxe.mega_pickaxe.time_fresh": "Se désintègre 24 h après avoir été ramassée",
-	"item.megapickaxe.mega_pickaxe.expired": "La Pioche Colossale s'est désintégrée !"
+	"item.megapickaxe.mega_pickaxe.expired": "La Pioche Colossale s'est désintégrée !",
+	"item.megapickaxe.deco_rubis": "Modèle de forge : Rubis",
+	"megapickaxe.template.ingredients.rubis": "Ingrédient : de la redstone",
+	"item.megapickaxe.deco_saphir": "Modèle de forge : Saphir",
+	"megapickaxe.template.ingredients.saphir": "Ingrédient : du lapis-lazuli",
+	"item.megapickaxe.deco_emeraude": "Modèle de forge : Émeraude",
+	"megapickaxe.template.ingredients.emeraude": "Ingrédient : une émeraude",
+	"item.megapickaxe.deco_soleil": "Modèle de forge : Soleil",
+	"megapickaxe.template.ingredients.soleil": "Ingrédient : un lingot d'or",
+	"item.megapickaxe.deco_amethyste": "Modèle de forge : Améthyste",
+	"megapickaxe.template.ingredients.amethyste": "Ingrédient : un éclat d'améthyste",
+	"item.megapickaxe.deco_ombre": "Modèle de forge : Ombre",
+	"megapickaxe.template.ingredients.ombre": "Ingrédient : de l'obsidienne",
+	"megapickaxe.template.applies_to": "S'applique à : la Pioche Colossale",
+	"megapickaxe.template.base_slot": "Pioche Colossale",
+	"megapickaxe.template.addition_slot": "La matière de la couleur"
 }

@@ -1,6 +1,55 @@
 {
 	"model": {
-		"type": "minecraft:model",
-		"model": "megapickaxe:item/mega_pickaxe"
+		"type": "minecraft:select",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"cases": [
+			{
+				"when": "rubis",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_rubis"
+				}
+			},
+			{
+				"when": "saphir",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_saphir"
+				}
+			},
+			{
+				"when": "emeraude",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_emeraude"
+				}
+			},
+			{
+				"when": "soleil",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_soleil"
+				}
+			},
+			{
+				"when": "amethyste",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_amethyste"
+				}
+			},
+			{
+				"when": "ombre",
+				"model": {
+					"type": "minecraft:model",
+					"model": "megapickaxe:item/mega_pickaxe_ombre"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "megapickaxe:item/mega_pickaxe"
+		}
 	}
 }

@@ -2,5 +2,20 @@
 	"item.megapickaxe.mega_pickaxe": "Colossal Pickaxe",
 	"item.megapickaxe.mega_pickaxe.time": "Time remaining: %s",
 	"item.megapickaxe.mega_pickaxe.time_fresh": "Will disintegrate 24 h after being picked up",
-	"item.megapickaxe.mega_pickaxe.expired": "The Colossal Pickaxe has disintegrated!"
+	"item.megapickaxe.mega_pickaxe.expired": "The Colossal Pickaxe has disintegrated!",
+	"item.megapickaxe.deco_rubis": "Forge Pattern: Ruby",
+	"megapickaxe.template.ingredients.rubis": "Ingredient: redstone",
+	"item.megapickaxe.deco_saphir": "Forge Pattern: Sapphire",
+	"megapickaxe.template.ingredients.saphir": "Ingredient: lapis lazuli",
+	"item.megapickaxe.deco_emeraude": "Forge Pattern: Emerald",
+	"megapickaxe.template.ingredients.emeraude": "Ingredient: an emerald",
+	"item.megapickaxe.deco_soleil": "Forge Pattern: Sun",
+	"megapickaxe.template.ingredients.soleil": "Ingredient: a gold ingot",
+	"item.megapickaxe.deco_amethyste": "Forge Pattern: Amethyst",
+	"megapickaxe.template.ingredients.amethyste": "Ingredient: an amethyst shard",
+	"item.megapickaxe.deco_ombre": "Forge Pattern: Shadow",
+	"megapickaxe.template.ingredients.ombre": "Ingredient: obsidian",
+	"megapickaxe.template.applies_to": "Applies to: the Colossal Pickaxe",
+	"megapickaxe.template.base_slot": "Colossal Pickaxe",
+	"megapickaxe.template.addition_slot": "The color's material"
 }

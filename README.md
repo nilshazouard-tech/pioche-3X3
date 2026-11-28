@@ -31,6 +31,24 @@ Le fichier prêt à l'emploi est : **[releases/megapickaxe-1.0.0.jar](releases/m
 - **Craft de la pioche** : grille de craft remplie de 9 pioches en netherite.
 - **Extension** : pose la Pioche Colossale + un lingot (ou un fragment) de netherite dans une grille de craft, n'importe où.
 
+
+## 🎨 Décorations de forge (comme les armures)
+
+6 **modèles de forge** permettent de colorer la tête de la Pioche Colossale via la **table de forge** (comme les finitions d'armure) :
+
+| Modèle | Matériau requis | Couleur |
+|---|---|---|
+| Rubis | Redstone | Rouge |
+| Saphir | Lapis-lazuli | Bleu |
+| Émeraude | Émeraude | Vert |
+| Soleil | Lingot d'or | Jaune |
+| Améthyste | Éclat d'améthyste | Violet |
+| Ombre | Obsidienne | Violet sombre |
+
+- **Où trouver les modèles ?** Les **villageois forgerons d'outils** (niveau compagnon) les vendent contre **10 émeraudes**.
+- **Application** : table de forge → modèle de forge + Pioche Colossale + le matériau de la couleur.
+- Le temps de vie restant est conservé. La décoration est purement visuelle.
+
 ## Compiler soi-même (optionnel)
 
 ```bash

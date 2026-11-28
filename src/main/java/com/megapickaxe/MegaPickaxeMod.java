@@ -10,12 +10,14 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.Registries;
@@ -30,6 +32,7 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.SmithingTemplateItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -37,6 +40,11 @@ import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -85,12 +93,59 @@ public class MegaPickaxeMod implements ModInitializer {
 			new TimeExtensionRecipe.Serializer()
 	);
 
+	public record Decoration(String id, Item template, Item material) {
+	}
+
+	public static final List<Decoration> DECORATIONS = List.of(
+			decoration("rubis", Items.REDSTONE),
+			decoration("saphir", Items.LAPIS_LAZULI),
+			decoration("emeraude", Items.EMERALD),
+			decoration("soleil", Items.GOLD_INGOT),
+			decoration("amethyste", Items.AMETHYST_SHARD),
+			decoration("ombre", Items.OBSIDIAN)
+	);
+
+	private static Decoration decoration(String name, Item material) {
+		Item template = Registry.register(
+				BuiltInRegistries.ITEM,
+				ResourceKey.create(Registries.ITEM, id("deco_" + name)),
+				new SmithingTemplateItem(
+						Component.translatable("megapickaxe.template.applies_to"),
+						Component.translatable("megapickaxe.template.ingredients"),
+						Component.translatable("megapickaxe.template.base_slot"),
+						Component.translatable("megapickaxe.template.addition_slot"),
+						List.of(Identifier.withDefaultNamespace("container/slot/smithing_template_netherite_upgrade")),
+						List.of(Identifier.withDefaultNamespace("container/slot/smithing_template_netherite_upgrade")),
+						new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id("deco_" + name))).fireResistant()
+				)
+		);
+		return new Decoration(name, template, material);
+	}
+
+	public static final DecorationSmithingRecipe.Serializer APPLY_DECORATION_SERIALIZER = Registry.register(
+			BuiltInRegistries.RECIPE_SERIALIZER,
+			id("apply_decoration"),
+			new DecorationSmithingRecipe.Serializer()
+	);
+
 	@Override
 	public void onInitialize() {
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entries -> entries.accept(MEGA_PICKAXE));
 
 		PlayerBlockBreakEvents.AFTER.register(MegaPickaxeMod::afterBlockBreak);
+
+		TradeOfferHelper.registerVillagerOffers(VillagerProfession.TOOLSMITH, 3, factories -> {
+			for (Decoration decoration : DECORATIONS) {
+				factories.add((serverLevel, trader, random) -> new MerchantOffer(
+						new ItemCost(Items.EMERALD, 10),
+						new ItemStack(decoration.template()),
+						5,
+						8,
+						0.05F
+				));
+			}
+		});
 
 		registerDebugCommand();
 
@@ -116,6 +171,10 @@ public class MegaPickaxeMod implements ModInitializer {
 							debugTest(level, recipes, "pioche + fragment",
 									List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_SCRAP)), 2, 1);
 
+							for (Decoration decoration : DECORATIONS) {
+								debugDecorationTest(level, recipes, decoration);
+							}
+
 							context.getSource().sendSuccess(
 									() -> Component.literal("Diagnostic termine, regarde la console du serveur."), false);
 							return 1;
@@ -137,6 +196,24 @@ public class MegaPickaxeMod implements ModInitializer {
 		}
 
 		LOGGER.info("[megapickaxe] Test craft [{}] -> {}", label, result);
+	}
+
+	private static void debugDecorationTest(ServerLevel level, RecipeManager recipes, Decoration decoration) {
+		SmithingRecipeInput input = new SmithingRecipeInput(
+				new ItemStack(decoration.template()),
+				new ItemStack(MEGA_PICKAXE),
+				new ItemStack(decoration.material())
+		);
+		Optional<RecipeHolder<SmithingRecipe>> found = recipes.getRecipeFor(RecipeType.SMITHING, input, level);
+		String result = found.map(holder -> holder.id().toString()).orElse("AUCUNE recette trouvee !");
+
+		if (found.isPresent()) {
+			ItemStack output = found.get().value().assemble(input, level.registryAccess());
+			CustomModelData customModelData = output.get(DataComponents.CUSTOM_MODEL_DATA);
+			result += " | decoration : " + (customModelData != null ? customModelData.getString(0) : "aucune");
+		}
+
+		LOGGER.info("[megapickaxe] Test deco [{}] -> {}", decoration.id(), result);
 	}
 
 	private static void afterBlockBreak(Level level, Player player, BlockPos pos,

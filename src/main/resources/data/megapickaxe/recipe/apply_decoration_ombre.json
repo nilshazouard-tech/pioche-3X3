@@ -1,0 +1,7 @@
+{
+	"type": "megapickaxe:apply_decoration",
+	"template": "megapickaxe:deco_ombre",
+	"base": "megapickaxe:mega_pickaxe",
+	"addition": "minecraft:obsidian",
+	"decoration": "ombre"
+}
