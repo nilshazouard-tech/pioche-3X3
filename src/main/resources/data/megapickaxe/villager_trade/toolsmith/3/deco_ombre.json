@@ -1,0 +1,7 @@
+{
+	"gives": {"id": "megapickaxe:deco_ombre"},
+	"max_uses": 5,
+	"reputation_discount": 0.05,
+	"wants": {"count": 10, "id": "minecraft:emerald"},
+	"xp": 8
+}

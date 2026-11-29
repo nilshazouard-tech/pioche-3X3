@@ -1,6 +1,6 @@
 # Pioche Colossale ⛏️
 
-Mod Minecraft **Fabric 1.21.11** — une pioche en netherite enchantée qui mine en **3×3** et se désintègre après **24 h**. Fonctionne en survie et sur un serveur multijoueur.
+Mod Minecraft **Fabric 26.3** — une pioche en netherite enchantée qui mine en **3×3** et se désintègre après **24 h**. Fonctionne en survie et sur un serveur multijoueur.
 
 ## Télécharger le mod
 
@@ -11,8 +11,8 @@ Le fichier prêt à l'emploi est : **[releases/megapickaxe-1.0.0.jar](releases/m
 
 ## Installation
 
-1. Installe [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft **1.21.11** (client **et** serveur).
-2. Télécharge [Fabric API](https://modrinth.com/mod/fabric-api) (version 1.21.11) et mets-la dans `mods/`.
+1. Installe [Fabric Loader](https://fabricmc.net/use/installer/) pour Minecraft **26.3** (client **et** serveur).
+2. Télécharge [Fabric API](https://modrinth.com/mod/fabric-api) (version **26.3**) et mets-la dans `mods/`.
 3. Mets `megapickaxe-1.0.0.jar` dans le dossier `mods/` du client **et** du serveur.
 4. Lance le jeu !
 

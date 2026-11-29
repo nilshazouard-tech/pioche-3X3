@@ -7,7 +7,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -16,18 +15,20 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.PlacementInfo;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.SimpleSmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 
-public class DecorationSmithingRecipe implements SmithingRecipe {
+public class DecorationSmithingRecipe extends SimpleSmithingRecipe {
 	private final Ingredient template;
 	private final Ingredient base;
 	private final Ingredient addition;
 	private final String decoration;
 
 	public DecorationSmithingRecipe(Ingredient template, Ingredient base, Ingredient addition, String decoration) {
+		super(new Recipe.CommonInfo(true));
 		this.template = template;
 		this.base = base;
 		this.addition = addition;
@@ -42,7 +43,7 @@ public class DecorationSmithingRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
+	public ItemStack assemble(SmithingRecipeInput input) {
 		ItemStack output = input.base().copy();
 		output.setCount(1);
 		output.set(DataComponents.CUSTOM_MODEL_DATA,
@@ -66,7 +67,7 @@ public class DecorationSmithingRecipe implements SmithingRecipe {
 	}
 
 	@Override
-	public PlacementInfo placementInfo() {
+	protected PlacementInfo createPlacementInfo() {
 		return PlacementInfo.createFromOptionals(List.of(
 				Optional.of(this.template),
 				Optional.of(this.base),
@@ -94,7 +95,7 @@ public class DecorationSmithingRecipe implements SmithingRecipe {
 		return this.decoration;
 	}
 
-	public static class Serializer implements RecipeSerializer<DecorationSmithingRecipe> {
+	public static final class Serializer {
 		private static final MapCodec<DecorationSmithingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance ->
 				instance.group(
 						Ingredient.CODEC.fieldOf("template").forGetter(DecorationSmithingRecipe::getTemplate),
@@ -112,14 +113,9 @@ public class DecorationSmithingRecipe implements SmithingRecipe {
 				DecorationSmithingRecipe::new
 		);
 
-		@Override
-		public MapCodec<DecorationSmithingRecipe> codec() {
-			return CODEC;
-		}
+		public static final RecipeSerializer<DecorationSmithingRecipe> SERIALIZER = new RecipeSerializer<>(CODEC, STREAM_CODEC);
 
-		@Override
-		public StreamCodec<RegistryFriendlyByteBuf, DecorationSmithingRecipe> streamCodec() {
-			return STREAM_CODEC;
+		private Serializer() {
 		}
 	}
 }

@@ -8,9 +8,9 @@ import com.mojang.serialization.Codec;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,7 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Unit;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
@@ -39,12 +39,10 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SmithingRecipe;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
-import net.minecraft.world.item.trading.ItemCost;
-import net.minecraft.world.item.trading.MerchantOffer;
-import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -87,10 +85,10 @@ public class MegaPickaxeMod implements ModInitializer {
 			new MegaPickaxeItem(baseProperties())
 	);
 
-	public static final TimeExtensionRecipe.Serializer EXTEND_TIME_SERIALIZER = Registry.register(
+	public static final RecipeSerializer<TimeExtensionRecipe> EXTEND_TIME_SERIALIZER = Registry.register(
 			BuiltInRegistries.RECIPE_SERIALIZER,
 			id("extend_time"),
-			new TimeExtensionRecipe.Serializer()
+			TimeExtensionRecipe.Serializer.SERIALIZER
 	);
 
 	public record Decoration(String id, Item template, Item material) {
@@ -122,30 +120,24 @@ public class MegaPickaxeMod implements ModInitializer {
 		return new Decoration(name, template, material);
 	}
 
-	public static final DecorationSmithingRecipe.Serializer APPLY_DECORATION_SERIALIZER = Registry.register(
+	public static final RecipeSerializer<DecorationSmithingRecipe> APPLY_DECORATION_SERIALIZER = Registry.register(
 			BuiltInRegistries.RECIPE_SERIALIZER,
 			id("apply_decoration"),
-			new DecorationSmithingRecipe.Serializer()
+			DecorationSmithingRecipe.Serializer.SERIALIZER
 	);
 
 	@Override
 	public void onInitialize() {
-		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
-				.register(entries -> entries.accept(MEGA_PICKAXE));
+		CreativeModeTabEvents.modifyOutputEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+																																	Identifier.withDefaultNamespace("tools_and_utilities")))
+				.register(output -> output.accept(new ItemStack(MEGA_PICKAXE),
+						CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS));
 
 		PlayerBlockBreakEvents.AFTER.register(MegaPickaxeMod::afterBlockBreak);
 
-		TradeOfferHelper.registerVillagerOffers(VillagerProfession.TOOLSMITH, 3, factories -> {
-			for (Decoration decoration : DECORATIONS) {
-				factories.add((serverLevel, trader, random) -> new MerchantOffer(
-						new ItemCost(Items.EMERALD, 10),
-						new ItemStack(decoration.template()),
-						5,
-						8,
-						0.05F
-				));
-			}
-		});
+		if (Boolean.getBoolean("megapickaxe.selftest") || Boolean.parseBoolean(System.getenv().getOrDefault("MEGAPICKAXE_SELFTEST", "false"))) {
+			ServerLifecycleEvents.SERVER_STARTED.register(server -> runDebugTests(server));
+		}
 
 		registerDebugCommand();
 
@@ -157,29 +149,34 @@ public class MegaPickaxeMod implements ModInitializer {
 				Commands.literal("megapickaxe_debug")
 						.requires(source -> source.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER))
 						.executes(context -> {
-							ServerLevel level = context.getSource().getLevel();
-							RecipeManager recipes = level.getServer().getRecipeManager();
-
-							List<ItemStack> craftInput = new ArrayList<>();
-							for (int i = 0; i < 9; i++) {
-								craftInput.add(new ItemStack(Items.NETHERITE_PICKAXE));
-							}
-
-							debugTest(level, recipes, "9 pioches netherite", craftInput, 3, 3);
-							debugTest(level, recipes, "pioche + lingot",
-									List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_INGOT)), 2, 1);
-							debugTest(level, recipes, "pioche + fragment",
-									List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_SCRAP)), 2, 1);
-
-							for (Decoration decoration : DECORATIONS) {
-								debugDecorationTest(level, recipes, decoration);
-							}
-
+							runDebugTests(context.getSource().getServer());
 							context.getSource().sendSuccess(
 									() -> Component.literal("Diagnostic termine, regarde la console du serveur."), false);
 							return 1;
 						}))
 		);
+	}
+
+	private static void runDebugTests(net.minecraft.server.MinecraftServer server) {
+		ServerLevel level = server.overworld();
+		RecipeManager recipes = server.getRecipeManager();
+
+		List<ItemStack> craftInput = new ArrayList<>();
+		for (int i = 0; i < 9; i++) {
+			craftInput.add(new ItemStack(Items.NETHERITE_PICKAXE));
+		}
+
+		debugTest(level, recipes, "9 pioches netherite", craftInput, 3, 3);
+		debugTest(level, recipes, "pioche + lingot",
+				List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_INGOT)), 2, 1);
+		debugTest(level, recipes, "pioche + fragment",
+				List.of(new ItemStack(MEGA_PICKAXE), new ItemStack(Items.NETHERITE_SCRAP)), 2, 1);
+
+		for (Decoration decoration : DECORATIONS) {
+			debugDecorationTest(level, recipes, decoration);
+		}
+
+		LOGGER.info("[megapickaxe] Diagnostic termine.");
 	}
 
 	private static void debugTest(ServerLevel level, RecipeManager recipes, String label,
@@ -189,7 +186,7 @@ public class MegaPickaxeMod implements ModInitializer {
 		String result = found.map(holder -> holder.id().toString()).orElse("AUCUNE recette trouvee !");
 
 		if (found.isPresent() && found.get().value() instanceof TimeExtensionRecipe extensionRecipe) {
-			ItemStack output = extensionRecipe.assemble(input, level.registryAccess());
+			ItemStack output = extensionRecipe.assemble(input);
 			long expiry = output.getOrDefault(EXPIRY_AT, 0L);
 			long remainingHours = Math.max(0L, expiry - System.currentTimeMillis()) / (60L * 60L * 1000L);
 			result += " | temps restant resultat : " + remainingHours + " h";
@@ -208,7 +205,7 @@ public class MegaPickaxeMod implements ModInitializer {
 		String result = found.map(holder -> holder.id().toString()).orElse("AUCUNE recette trouvee !");
 
 		if (found.isPresent()) {
-			ItemStack output = found.get().value().assemble(input, level.registryAccess());
+			ItemStack output = found.get().value().assemble(input);
 			CustomModelData customModelData = output.get(DataComponents.CUSTOM_MODEL_DATA);
 			result += " | decoration : " + (customModelData != null ? customModelData.getString(0) : "aucune");
 		}

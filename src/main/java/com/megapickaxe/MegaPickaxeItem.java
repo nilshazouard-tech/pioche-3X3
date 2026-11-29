@@ -55,7 +55,7 @@ public class MegaPickaxeItem extends Item {
 		}
 
 		if (removed) {
-			player.displayClientMessage(Component.translatable("item.megapickaxe.mega_pickaxe.expired"), false);
+			player.sendSystemMessage(Component.translatable("item.megapickaxe.mega_pickaxe.expired"));
 			player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 1.0F, 0.5F);
 		}
 	}
